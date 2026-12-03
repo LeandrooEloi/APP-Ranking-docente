@@ -31,6 +31,21 @@ class TeacherListItem(BaseModel):
     is_partial: bool | None
 
 
+class PeerComparison(BaseModel):
+    department: str | None
+    department_position: int | None
+    department_total: int
+    percentile_top: float
+    department_avg_final: float | None
+    department_avg_teaching: float | None
+    department_avg_research: float | None
+    department_avg_extension: float | None
+    ufrn_avg_final: float | None
+    ufrn_avg_teaching: float | None
+    ufrn_avg_research: float | None
+    ufrn_avg_extension: float | None
+
+
 class ScoreSummary(BaseModel):
     teaching_score: float | None
     research_score: float | None
@@ -43,6 +58,7 @@ class ScoreSummary(BaseModel):
     dimensions_used: list[str]
     dimensions_missing: list[str]
     calculated_at: datetime
+    peer_comparison: PeerComparison | None = None
 
 
 class TeacherProfile(BaseModel):

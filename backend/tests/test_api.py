@@ -72,6 +72,10 @@ def test_teacher_profile_and_scores():
     top = _data(client.get("/ranking?limit=1"))["data"][0]
     p = _data(client.get(f"/teachers/{top['id']}"))["data"]
     assert p["score"]["ranking_position"] == 1 and "external_id" not in p
+    pc = p["score"]["peer_comparison"]
+    assert pc is not None and pc["ufrn_avg_final"] is not None and pc["percentile_top"] <= 1.0
+    if pc["department"]:
+        assert 1 <= pc["department_position"] <= pc["department_total"]
     s = _data(client.get(f"/teachers/{top['id']}/scores"))["data"]
     assert [d["key"] for d in s["dimensions"]] == ["ensino", "pesquisa", "extensao"]
     assert s["summary"]["final_score"] == pytest.approx(top["final_score"])

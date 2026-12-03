@@ -1,5 +1,42 @@
 double? _d(Object? v) => v == null ? null : (v as num).toDouble();
 
+class PeerComparison {
+  final String? department;
+  final int? departmentPosition;
+  final int departmentTotal;
+  final double percentileTop;
+  final double? departmentAvgFinal, departmentAvgTeaching, departmentAvgResearch, departmentAvgExtension;
+  final double? ufrnAvgFinal, ufrnAvgTeaching, ufrnAvgResearch, ufrnAvgExtension;
+
+  PeerComparison.fromJson(Map<String, dynamic> j)
+      : department = j['department'],
+        departmentPosition = j['department_position'],
+        departmentTotal = j['department_total'] ?? 0,
+        percentileTop = _d(j['percentile_top']) ?? 100.0,
+        departmentAvgFinal = _d(j['department_avg_final']),
+        departmentAvgTeaching = _d(j['department_avg_teaching']),
+        departmentAvgResearch = _d(j['department_avg_research']),
+        departmentAvgExtension = _d(j['department_avg_extension']),
+        ufrnAvgFinal = _d(j['ufrn_avg_final']),
+        ufrnAvgTeaching = _d(j['ufrn_avg_teaching']),
+        ufrnAvgResearch = _d(j['ufrn_avg_research']),
+        ufrnAvgExtension = _d(j['ufrn_avg_extension']);
+
+  double? deptAvgFor(String dim) => switch (dim) {
+        'ensino' => departmentAvgTeaching,
+        'pesquisa' => departmentAvgResearch,
+        'extensao' => departmentAvgExtension,
+        _ => departmentAvgFinal,
+      };
+
+  double? ufrnAvgFor(String dim) => switch (dim) {
+        'ensino' => ufrnAvgTeaching,
+        'pesquisa' => ufrnAvgResearch,
+        'extensao' => ufrnAvgExtension,
+        _ => ufrnAvgFinal,
+      };
+}
+
 class ScoreSummary {
   final double? teachingScore, researchScore, extensionScore;
   final double finalScore;
@@ -7,6 +44,7 @@ class ScoreSummary {
   final bool isPartial;
   final List<String> dimensionsUsed, dimensionsMissing;
   final DateTime calculatedAt;
+  final PeerComparison? peerComparison;
 
   ScoreSummary.fromJson(Map<String, dynamic> j)
       : teachingScore = _d(j['teaching_score']),
@@ -19,7 +57,8 @@ class ScoreSummary {
         isPartial = j['is_partial'],
         dimensionsUsed = List<String>.from(j['dimensions_used']),
         dimensionsMissing = List<String>.from(j['dimensions_missing']),
-        calculatedAt = DateTime.parse(j['calculated_at']);
+        calculatedAt = DateTime.parse(j['calculated_at']),
+        peerComparison = j['peer_comparison'] == null ? null : PeerComparison.fromJson(j['peer_comparison']);
 
   double? scoreOf(String dim) => switch (dim) {
         'ensino' => teachingScore,

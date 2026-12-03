@@ -77,6 +77,76 @@ def total_ranked(db: Session) -> int:
     return db.scalar(select(func.count()).select_from(TeacherScore)) or 0
 
 
+def _round_opt(v, ndigits: int = 2) -> float | None:
+    return round(float(v), ndigits) if v is not None else None
+
+
+def peer_comparison(db: Session, s: TeacherScore) -> dict:
+    """Calcula a posição e médias comparativas do docente frente aos pares da unidade e da UFRN."""
+    tot_ufrn = total_ranked(db)
+    u_row = db.execute(
+        select(
+            func.avg(TeacherScore.final_score),
+            func.avg(TeacherScore.teaching_score),
+            func.avg(TeacherScore.research_score),
+            func.avg(TeacherScore.extension_score),
+        )
+    ).one()
+
+    teacher = s.teacher
+    dept = teacher.department if teacher is not None else None
+    dept_pos = None
+    dept_total = 0
+    d_row = (None, None, None, None)
+
+    if dept:
+        dept_total = db.scalar(
+            select(func.count())
+            .select_from(TeacherScore)
+            .join(Teacher, Teacher.id == TeacherScore.teacher_id)
+            .where(Teacher.active.is_(True), Teacher.department == dept)
+        ) or 0
+        if dept_total > 0 and teacher is not None:
+            above_dept = db.scalar(
+                select(func.count())
+                .select_from(TeacherScore)
+                .join(Teacher, Teacher.id == TeacherScore.teacher_id)
+                .where(
+                    Teacher.active.is_(True),
+                    Teacher.department == dept,
+                    (TeacherScore.final_score > s.final_score)
+                    | ((TeacherScore.final_score == s.final_score) & (Teacher.name_search < teacher.name_search)),
+                )
+            ) or 0
+            dept_pos = above_dept + 1
+        d_row = db.execute(
+            select(
+                func.avg(TeacherScore.final_score),
+                func.avg(TeacherScore.teaching_score),
+                func.avg(TeacherScore.research_score),
+                func.avg(TeacherScore.extension_score),
+            )
+            .join(Teacher, Teacher.id == TeacherScore.teacher_id)
+            .where(Teacher.active.is_(True), Teacher.department == dept)
+        ).one()
+
+    pct_top = round((s.ranking_position / tot_ufrn) * 100.0, 1) if tot_ufrn else 100.0
+    return dict(
+        department=dept,
+        department_position=dept_pos,
+        department_total=dept_total,
+        percentile_top=pct_top,
+        department_avg_final=_round_opt(d_row[0]),
+        department_avg_teaching=_round_opt(d_row[1]),
+        department_avg_research=_round_opt(d_row[2]),
+        department_avg_extension=_round_opt(d_row[3]),
+        ufrn_avg_final=_round_opt(u_row[0]),
+        ufrn_avg_teaching=_round_opt(u_row[1]),
+        ufrn_avg_research=_round_opt(u_row[2]),
+        ufrn_avg_extension=_round_opt(u_row[3]),
+    )
+
+
 def score_summary(db: Session, s: TeacherScore | None):
     if s is None:
         return None
@@ -85,7 +155,7 @@ def score_summary(db: Session, s: TeacherScore | None):
                 extension_score=s.extension_score, final_score=s.final_score, rating=s.rating,
                 ranking_position=s.ranking_position, total_ranked=total_ranked(db), is_partial=s.is_partial,
                 dimensions_used=used, dimensions_missing=[k for k in DIM_KEYS if k not in used],
-                calculated_at=s.calculated_at)
+                calculated_at=s.calculated_at, peer_comparison=peer_comparison(db, s))
 
 
 def dimension_position(db: Session, dimension: str, value: float) -> tuple[int, int]:
