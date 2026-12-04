@@ -16,7 +16,7 @@ class StarRating extends StatelessWidget {
         children: [
           for (var i = 1; i <= 5; i++)
             Icon(i <= rating ? Icons.star_rounded : Icons.star_outline_rounded,
-                size: size, color: i <= rating ? AppColors.star : AppColors.textSecondary.withValues(alpha: 0.5)),
+                size: size, color: i <= rating ? AppColors.star : AppColors.border),
         ],
       );
 }
@@ -116,8 +116,8 @@ class DimensionChips extends StatelessWidget {
                   selected: selected == d,
                   onSelected: (_) => onSelected(d),
                   labelStyle: TextStyle(
-                      color: selected == d ? AppColors.accent : AppColors.textSecondary,
-                      fontWeight: selected == d ? FontWeight.w600 : FontWeight.normal),
+                      color: selected == d ? Colors.white : AppColors.textSecondary,
+                      fontWeight: selected == d ? FontWeight.w600 : FontWeight.w500),
                 ),
               ),
           ],
@@ -139,6 +139,31 @@ class SectionTitle extends StatelessWidget {
       );
 }
 
+/// Círculo com as iniciais do docente (nome + último sobrenome).
+class InitialsAvatar extends StatelessWidget {
+  const InitialsAvatar(this.name, {super.key, this.size = 40});
+  final String name;
+  final double size;
+
+  String get _initials {
+    const skip = {'de', 'da', 'do', 'das', 'dos', 'e'};
+    final parts = name.split(' ').where((p) => p.isNotEmpty && !skip.contains(p.toLowerCase())).toList();
+    if (parts.isEmpty) return '?';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return (parts.first[0] + parts.last[0]).toUpperCase();
+  }
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: AppColors.blue1.withValues(alpha: 0.09), shape: BoxShape.circle),
+        child: Text(_initials,
+            style: TextStyle(fontSize: size * 0.36, fontWeight: FontWeight.w700, color: AppColors.blue1)),
+      );
+}
+
 /// Linha de docente no ranking.
 class RankTile extends StatelessWidget {
   const RankTile({super.key, required this.item, required this.onTap});
@@ -153,13 +178,18 @@ class RankTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(children: [
             SizedBox(
-              width: 42,
+              width: 38,
               child: Text('${item.position}º',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: item.position <= 3 ? AppColors.accent : AppColors.textSecondary)),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                      color: item.position <= 3 ? AppColors.blue1 : AppColors.textSecondary)),
             ),
+            InitialsAvatar(item.name),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -183,7 +213,7 @@ class RankTile extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(fmtScore(item.score), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20, color: color)),
+              Text(fmtScore(item.score), style: TextStyle(fontWeight: FontWeight.w700, fontSize: 19, color: color)),
               if (item.dimension != 'geral')
                 Text(dimensionLabels[item.dimension]!, style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
             ]),

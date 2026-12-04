@@ -164,7 +164,19 @@ flutter run --dart-define=API_URL=http://192.168.0.10:8000
 
 Telas: Início (painel, pódio, filtros), Ranking (busca, unidade, dimensão, ordem, rolagem infinita), Perfil, Análises (4 gráficos) e Metodologia. Testes: `flutter test`.
 
-## 11. Limitações e trabalhos futuros
+## 11. Identidade visual
+
+- Paleta baseada no Manual de Identidade Visual da UFRN: Azul 01 `#164194` (cor principal), Azul 02 `#0095DB` (Ensino); Verde `#118938` (Pesquisa) e Vermelho `#A8563C` (Extensão), do brasão. Tema claro apenas (sem modo escuro).
+- A marca (barras ascendentes com um círculo dourado) é **original deste projeto**, não é o logotipo oficial da UFRN.
+- Ícone, splash nativo e splash animado (`lib/screens/splash_screen.dart`, `lib/widgets/logo_mark.dart`). Para regenerar os assets, a partir de `mobile/`:
+
+```bash
+python tool/make_brand_assets.py        # requer Pillow
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
+```
+
+## 12. Limitações e trabalhos futuros
 
 - **Vínculo por nome** (Ensino e Extensão): não há identificador comum; homônimos são descartados e variações de grafia podem causar perda de vínculos.
 - **Extensão** considera só o coordenador; quem participa sem coordenar fica sem nota na dimensão.

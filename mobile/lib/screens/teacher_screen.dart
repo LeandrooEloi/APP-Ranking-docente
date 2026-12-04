@@ -63,8 +63,15 @@ class _Content extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
-        Text(p.name, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 8),
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          InitialsAvatar(p.name, size: 56),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(p.name,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700, height: 1.2)),
+          ),
+        ]),
+        const SizedBox(height: 14),
         _info(Icons.school_outlined, p.formation == null ? 'Formação não informada' : 'Formação: ${_cap(p.formation!)}'),
         _info(Icons.apartment_rounded, p.department ?? 'Unidade não informada'),
         if (p.category != null) _info(Icons.badge_outlined, '${_cap(p.category!)}${p.workload != null ? ' · ${p.workload}' : ''}'),
@@ -113,14 +120,14 @@ class _Summary extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('Posição no ranking', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 Text('${s.rankingPosition}º',
-                    style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900, color: AppColors.accent)),
+                    style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700, color: AppColors.blue1)),
                 Text('de ${fmtInt(s.totalRanked)} docentes',
                     style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
               ]),
             ),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               const Text('Nota final', style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-              Text(fmtScore(s.finalScore), style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900)),
+              Text(fmtScore(s.finalScore), style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700)),
               StarRating(s.rating, size: 20),
             ]),
           ]),
@@ -161,7 +168,7 @@ class _PeerComparisonCard extends StatelessWidget {
                   const Text('Posição na unidade', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                   Text(
                     p.departmentPosition != null ? '${p.departmentPosition}º de ${fmtInt(p.departmentTotal)}' : 'N/D',
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.ensino),
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.ensino),
                   ),
                   if (diffDept != null)
                     Text(
@@ -176,7 +183,7 @@ class _PeerComparisonCard extends StatelessWidget {
                   const Text('Faixa na UFRN', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
                   Text(
                     'Top ${fmtScore(p.percentileTop, 1)}%',
-                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.accent),
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.accent),
                   ),
                   if (diffUfrn != null)
                     Text(
@@ -267,7 +274,7 @@ class _DimensionChart extends StatelessWidget {
                             Text(d.available ? fmtScore(d.score) : 'sem dados',
                                 style: TextStyle(
                                     fontSize: d.available ? 13 : 10,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                     color: d.available ? AppColors.forDimension(d.key) : AppColors.textSecondary)),
                           ]),
                         );
@@ -329,7 +336,7 @@ class _DimensionCard extends StatelessWidget {
               ]),
             ),
             Text(d.available ? fmtScore(d.score) : 'N/D',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: d.available ? color : AppColors.textSecondary)),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: d.available ? color : AppColors.textSecondary)),
           ]),
         ),
       ),

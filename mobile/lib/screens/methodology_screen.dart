@@ -24,7 +24,7 @@ class MethodologyScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
-          Text('Metodologia', style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+          Text('Metodologia', style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
           if (p.fromCache) ...[const SizedBox(height: 8), const CacheBanner()],
           const SectionTitle('Objetivo'),
           Text(m.objective, style: const TextStyle(color: AppColors.textSecondary, height: 1.4)),
@@ -52,7 +52,7 @@ class MethodologyScreen extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(child: Text(d['label'], style: const TextStyle(fontWeight: FontWeight.w700))),
                       Text('${((d['weight'] as num) * 100).round()}%',
-                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: AppColors.forDimension(d['key']))),
+                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18, color: AppColors.forDimension(d['key']))),
                     ]),
                     const SizedBox(height: 6),
                     Text(d['description'], style: const TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4)),

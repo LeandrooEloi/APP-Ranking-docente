@@ -25,7 +25,7 @@ class AnalyticsScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
-          Text('Análises', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+          Text('Análises', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text(
               '${fmtInt(o.evaluatedTeachers)} docentes classificados · ${fmtInt(o.partialTeachers)} com pontuação parcial'

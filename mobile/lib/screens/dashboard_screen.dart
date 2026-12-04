@@ -6,10 +6,12 @@ import '../core/theme.dart';
 import '../models/ranking.dart';
 import '../providers/providers.dart';
 import '../widgets/common.dart';
+import '../widgets/logo_mark.dart';
 import 'teacher_screen.dart';
 
 void openTeacher(BuildContext context, int id) =>
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => TeacherScreen(teacherId: id)));
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => TeacherScreen(teacherId: id)));
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -29,40 +31,46 @@ class DashboardScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
-          Text('Ranking Docente UFRN',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          const Text(
-              'Classificação de docentes a partir de dados abertos da UFRN: ensino (40%), pesquisa (40%) e extensão (20%).',
-              style: TextStyle(color: AppColors.textSecondary)),
+          _Hero(ov),
           const SizedBox(height: 16),
           if (dash.fromCache || ov.fromCache) const CacheBanner(),
-          _Stats(ov),
-          const SizedBox(height: 16),
-          DimensionChips(selected: dash.dimension, onSelected: dash.setDimension),
+          DimensionChips(
+            selected: dash.dimension,
+            onSelected: dash.setDimension,
+          ),
           const SizedBox(height: 12),
           if (dash.loading && dash.top.isEmpty)
             const SizedBox(height: 240, child: LoadingView())
           else if (dash.error != null)
-            SizedBox(height: 280, child: ErrorView(dash.error!, onRetry: refresh))
+            SizedBox(
+              height: 280,
+              child: ErrorView(dash.error!, onRetry: refresh),
+            )
           else if (dash.top.isEmpty)
-            const SizedBox(height: 200, child: EmptyView('Nenhum docente classificado nesta dimensão.'))
+            const SizedBox(
+              height: 200,
+              child: EmptyView('Nenhum docente classificado nesta dimensão.'),
+            )
           else ...[
             _Podium(items: dash.top.take(3).toList()),
-            SectionTitle('Melhores classificados — ${dimensionLabels[dash.dimension]}'),
+            SectionTitle(
+              'Melhores classificados — ${dimensionLabels[dash.dimension]}',
+            ),
             for (final it in dash.top.skip(3))
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: RankTile(item: it, onTap: () => openTeacher(context, it.id)),
+                child: RankTile(
+                  item: it,
+                  onTap: () => openTeacher(context, it.id),
+                ),
               ),
             const SizedBox(height: 8),
-            FilledButton.icon(
+            FilledButton(
               onPressed: () {
                 context.read<RankingProvider>().setDimension(dash.dimension);
                 context.read<NavProvider>().go(1);
               },
-              icon: const Icon(Icons.format_list_numbered_rounded),
-              label: const Text('Ver ranking completo'),
+              child: const Text('Ver ranking completo'),
             ),
           ],
         ],
@@ -71,43 +79,98 @@ class DashboardScreen extends StatelessWidget {
   }
 }
 
-class _Stats extends StatelessWidget {
-  const _Stats(this.ov);
+class _Hero extends StatelessWidget {
+  const _Hero(this.ov);
   final OverviewProvider ov;
 
   @override
   Widget build(BuildContext context) {
     final o = ov.overview;
-    return Row(children: [
-      Expanded(child: _StatCard(icon: Icons.groups_rounded, label: 'Docentes avaliados',
-          value: o == null ? '…' : fmtInt(o.evaluatedTeachers),
-          hint: o == null ? null : 'de ${fmtInt(o.totalTeachers)} docentes')),
-      const SizedBox(width: 12),
-      Expanded(child: _StatCard(icon: Icons.bar_chart_rounded, label: 'Média geral',
-          value: o == null ? '…' : fmtScore(o.averageScore), hint: 'nota final (0-10)')),
-    ]);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.blue1, Color(0xFF0B6FB8)],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              LogoTile(size: 38),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Ranking Docente UFRN',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Classificação de docentes a partir de dados abertos: ensino 40%, pesquisa 40% e extensão 20%.',
+            style: TextStyle(
+              color: Color(0xCCFFFFFF),
+              fontSize: 13,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: _HeroStat(
+                  value: o == null ? '…' : fmtInt(o.evaluatedTeachers),
+                  label: 'docentes avaliados',
+                ),
+              ),
+              Container(width: 1, height: 34, color: const Color(0x33FFFFFF)),
+              const SizedBox(width: 18),
+              Expanded(
+                child: _HeroStat(
+                  value: o == null ? '…' : fmtScore(o.averageScore),
+                  label: 'média geral (0-10)',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 
-class _StatCard extends StatelessWidget {
-  const _StatCard({required this.icon, required this.label, required this.value, this.hint});
-  final IconData icon;
-  final String label, value;
-  final String? hint;
+class _HeroStat extends StatelessWidget {
+  const _HeroStat({required this.value, required this.label});
+  final String value, label;
 
   @override
-  Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(icon, color: AppColors.accent),
-            const SizedBox(height: 8),
-            Text(value, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-            Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-            if (hint != null) Text(hint!, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-          ]),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        value,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 26,
+          fontWeight: FontWeight.w700,
         ),
-      );
+      ),
+      Text(
+        label,
+        style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 12),
+      ),
+    ],
+  );
 }
 
 class _Podium extends StatelessWidget {
@@ -119,7 +182,6 @@ class _Podium extends StatelessWidget {
     // Ordem visual: 2º, 1º, 3º
     final order = [if (items.length > 1) 1, 0, if (items.length > 2) 2];
     const heights = {0: 120.0, 1: 96.0, 2: 80.0};
-    const medals = {0: Color(0xFFFFD54F), 1: Color(0xFFCFD8DC), 2: Color(0xFFD7A06B)};
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -129,41 +191,82 @@ class _Podium extends StatelessWidget {
               onTap: () => openTeacher(context, items[i].id),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Column(children: [
-                  Icon(Icons.emoji_events_rounded, color: medals[i], size: i == 0 ? 36 : 28),
-                  const SizedBox(height: 4),
-                  Text(items[i].name,
+                child: Column(
+                  children: [
+                    InitialsAvatar(items[i].name, size: i == 0 ? 52 : 44),
+                    const SizedBox(height: 8),
+                    Text(
+                      items[i].name,
                       maxLines: 2,
                       textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(items[i].department ?? '',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      items[i].department ?? '',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 10, color: AppColors.textSecondary)),
-                  const SizedBox(height: 6),
-                  Container(
-                    height: heights[i],
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
-                      border: Border(top: BorderSide(color: medals[i]!, width: 3)),
-                    ),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Text('${items[i].position}º',
-                          style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: medals[i])),
-                      Text(fmtScore(items[i].score),
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 4),
-                      StarRating(
-                        items[i].dimension == 'geral' ? items[i].rating : starsForScore(items[i].score),
-                        size: 12,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: AppColors.textSecondary,
                       ),
-                    ]),
-                  ),
-                ]),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      height: heights[i],
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color.lerp(
+                              AppColors.blue1,
+                              AppColors.blue2,
+                              i == 0 ? 0.0 : (i == 1 ? 0.35 : 0.6),
+                            )!,
+                            AppColors.blue1,
+                          ],
+                        ),
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(14),
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            '${items[i].position}º',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          Text(
+                            fmtScore(items[i].score),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          StarRating(
+                            items[i].dimension == 'geral'
+                                ? items[i].rating
+                                : starsForScore(items[i].score),
+                            size: 12,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
