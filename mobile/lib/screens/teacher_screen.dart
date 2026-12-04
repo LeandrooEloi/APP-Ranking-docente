@@ -73,11 +73,12 @@ class _Content extends StatelessWidget {
           const Card(child: Padding(padding: EdgeInsets.all(16), child: Text('Este docente não possui dados suficientes para ser classificado.')))
         else ...[
           _Summary(sum),
+          if (sum.peerComparison != null) _PeerComparisonCard(sum),
           if (sum.isPartial) _PartialNotice(s),
           const SectionTitle('Notas por dimensão'),
           _DimensionChart(s),
           const SizedBox(height: 8),
-          for (final d in s.dimensions) _DimensionCard(d),
+          for (final d in s.dimensions) _DimensionCard(d, sum.peerComparison),
         ],
         const SectionTitle('Indicadores utilizados no cálculo'),
         _TeachingSection(s),
@@ -125,6 +126,71 @@ class _Summary extends StatelessWidget {
           ]),
         ),
       );
+}
+
+class _PeerComparisonCard extends StatelessWidget {
+  const _PeerComparisonCard(this.s);
+  final ScoreSummary s;
+
+  static String _diffText(double diff) {
+    final sign = diff >= 0 ? '+' : '';
+    return '$sign${fmtScore(diff)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = s.peerComparison!;
+    final diffDept = p.departmentAvgFinal == null ? null : s.finalScore - p.departmentAvgFinal!;
+    final diffUfrn = p.ufrnAvgFinal == null ? null : s.finalScore - p.ufrnAvgFinal!;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Card(
+        color: AppColors.surfaceHigh,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Row(children: [
+              Icon(Icons.compare_arrows_rounded, size: 18, color: AppColors.accent),
+              SizedBox(width: 8),
+              Text('Comparação frente aos pares', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            ]),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Posição na unidade', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                  Text(
+                    p.departmentPosition != null ? '${p.departmentPosition}º de ${fmtInt(p.departmentTotal)}' : 'N/D',
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.ensino),
+                  ),
+                  if (diffDept != null)
+                    Text(
+                      '${_diffText(diffDept)} vs média local (${fmtScore(p.departmentAvgFinal)})',
+                      style: TextStyle(fontSize: 11, color: diffDept >= 0 ? AppColors.pesquisa : AppColors.textSecondary),
+                    ),
+                ]),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  const Text('Faixa na UFRN', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                  Text(
+                    'Top ${fmtScore(p.percentileTop, 1)}%',
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.accent),
+                  ),
+                  if (diffUfrn != null)
+                    Text(
+                      '${_diffText(diffUfrn)} vs média UFRN (${fmtScore(p.ufrnAvgFinal)})',
+                      style: TextStyle(fontSize: 11, color: diffUfrn >= 0 ? AppColors.pesquisa : AppColors.textSecondary),
+                    ),
+                ]),
+              ),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 class _PartialNotice extends StatelessWidget {
@@ -227,19 +293,22 @@ class _DimensionChart extends StatelessWidget {
 }
 
 class _DimensionCard extends StatelessWidget {
-  const _DimensionCard(this.d);
+  const _DimensionCard(this.d, [this.peer]);
   final DimensionDetail d;
+  final PeerComparison? peer;
 
   @override
   Widget build(BuildContext context) {
     final color = AppColors.forDimension(d.key);
+    final deptAvg = peer?.deptAvgFor(d.key);
+    final ufrnAvg = peer?.ufrnAvgFor(d.key);
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Card(
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(children: [
-            Container(width: 6, height: 44, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
+            Container(width: 6, height: 48, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -252,6 +321,11 @@ class _DimensionCard extends StatelessWidget {
                       : d.reasonUnavailable ?? 'Dimensão indisponível',
                   style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                 ),
+                if (d.available && (deptAvg != null || ufrnAvg != null))
+                  Text(
+                    '${deptAvg != null ? 'Média unidade: ${fmtScore(deptAvg)} · ' : ''}Média UFRN: ${fmtScore(ufrnAvg)}',
+                    style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                  ),
               ]),
             ),
             Text(d.available ? fmtScore(d.score) : 'N/D',

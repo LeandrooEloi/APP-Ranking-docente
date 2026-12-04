@@ -36,6 +36,8 @@ void main() {
     final p = await svc.teacher(id);
     final s = await svc.teacherScores(id);
     expect(p.score!.rankingPosition, r.first.position);
+    expect(p.score!.peerComparison, isNotNull);
+    expect(p.score!.peerComparison!.departmentTotal, greaterThan(0));
     expect(s.dimensions.map((d) => d.key), ['ensino', 'pesquisa', 'extensao']);
     expect((await svc.sources()).data, isNotEmpty);
     expect((await svc.overview()).data.evaluatedTeachers, greaterThan(0));

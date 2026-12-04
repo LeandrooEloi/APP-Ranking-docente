@@ -1,6 +1,14 @@
 String fmtScore(double? v, [int digits = 2]) =>
     v == null ? '—' : v.toStringAsFixed(digits).replaceAll('.', ',');
 
+int starsForScore(double score) {
+  if (score >= 9.0) return 5;
+  if (score >= 8.0) return 4;
+  if (score >= 7.0) return 3;
+  if (score >= 5.0) return 2;
+  return 1;
+}
+
 String fmtInt(int v) {
   final s = v.toString();
   final b = StringBuffer();

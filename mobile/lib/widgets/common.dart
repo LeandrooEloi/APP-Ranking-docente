@@ -168,7 +168,15 @@ class RankTile extends StatelessWidget {
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 const SizedBox(height: 4),
                 Row(children: [
-                  StarRating(item.rating, size: 14),
+                  StarRating(
+                    item.dimension == 'geral' ? item.rating : starsForScore(item.score),
+                    size: 14,
+                  ),
+                  if (item.dimension != 'geral') ...[
+                    const SizedBox(width: 8),
+                    Text('Geral ${fmtScore(item.finalScore)}',
+                        style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                  ],
                   if (item.isPartial) ...[const SizedBox(width: 8), const PartialChip()],
                 ]),
               ]),

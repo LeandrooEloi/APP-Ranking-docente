@@ -157,7 +157,10 @@ class _Podium extends StatelessWidget {
                       Text(fmtScore(items[i].score),
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 4),
-                      StarRating(items[i].rating, size: 12),
+                      StarRating(
+                        items[i].dimension == 'geral' ? items[i].rating : starsForScore(items[i].score),
+                        size: 12,
+                      ),
                     ]),
                   ),
                 ]),
