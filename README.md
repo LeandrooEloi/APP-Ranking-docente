@@ -6,6 +6,12 @@ Plataforma mobile de análise e classificação de docentes da Universidade Fede
 
 O sistema coleta cinco conjuntos de dados públicos, trata e relaciona os registros, calcula uma pontuação por docente (Ensino, Pesquisa e Extensão), grava tudo em SQLite e expõe os resultados por uma API REST consumida por um aplicativo Flutter.
 
+## Demo
+
+<img width="720" height="1600" alt="image" src="https://github.com/user-attachments/assets/2f2d3092-8c98-4306-b408-0d57e51cf3d4" />
+
+<img width="720" height="1600" alt="image" src="https://github.com/user-attachments/assets/1a1b8956-c96e-4a7e-8081-3ecec68db3b7" />
+
 ## 2. Objetivos
 
 - Coleta e preparação de dados públicos reais (CKAN da UFRN).
